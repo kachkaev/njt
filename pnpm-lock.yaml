@@ -232,8 +232,8 @@ importers:
         specifier: 2.0.9
         version: 2.0.9
       '@types/hosted-git-info':
-        specifier: 3.0.5
-        version: 3.0.5
+        specifier: 10.1.0
+        version: 10.1.0
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
@@ -960,8 +960,8 @@ packages:
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
 
-  '@types/hosted-git-info@3.0.5':
-    resolution: {integrity: sha512-Dmngh7U003cOHPhKGyA7LWqrnvcTyILNgNPmNCxlx7j8MIi54iBliiT8XqVLIQ3GchoOjVAyBzNJVyuaJjqokg==}
+  '@types/hosted-git-info@10.1.0':
+    resolution: {integrity: sha512-E2HciuBQDUASaDWeg69UaIaiQF0afadblRtlhVqPYFbZyYMVVcJ94Z4cgRwa3XKRtm4TXex6qTk+yIdMkGEH3w==}
 
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
@@ -3799,7 +3799,9 @@ snapshots:
 
   '@types/estree@1.0.11': {}
 
-  '@types/hosted-git-info@3.0.5': {}
+  '@types/hosted-git-info@10.1.0':
+    dependencies:
+      '@types/node': 24.19.5
 
   '@types/json-schema@7.0.15': {}
 
