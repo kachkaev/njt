@@ -4,11 +4,13 @@ export function InputForm({
   text,
   onTextChange,
 }: {
-  text?: string;
-  onTextChange?: (value: string) => void;
+  text: string;
+  onTextChange: (value: string) => void;
 }) {
   const formRef = React.useRef<HTMLFormElement>(null);
 
+  // Tells typing (already recorded here by the change handler, so no select-all)
+  // from outside changes. `undefined` means first mount: focus, don't scroll.
   const previousToValueRef = React.useRef<string>(undefined);
   const toInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -16,7 +18,7 @@ export function InputForm({
     currentTarget: { value },
   }: React.ChangeEvent<HTMLInputElement>): void {
     previousToValueRef.current = value;
-    onTextChange?.(value);
+    onTextChange(value);
   }
   const focusAndSelectAll = React.useCallback(() => {
     const input = toInputRef.current;
@@ -40,6 +42,11 @@ export function InputForm({
     previousToValueRef.current = text;
   }, [focusAndSelectAll, text, previousToValueRef, formRef]);
 
+  // How the form got submitted:
+  // - noscript: the page was not hydrated (no JS)
+  // - bookmark: hydrated, but the submit handler was bypassed, e.g. by a Firefox
+  //   keyword bookmark created from this form (see README.md)
+  // - web: normal submit
   const [from, setFrom] = React.useState("noscript");
   const fromInputRef = React.useRef<HTMLInputElement>(null);
 

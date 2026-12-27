@@ -1,27 +1,133 @@
-import type * as React from "react";
+import * as React from "react";
 
 import { cn } from "../shared/cn";
 import { ExternalLink } from "../shared/external-link";
 import { ClickableCode } from "./clickable-code";
 
+type Destination = {
+  keyword: string;
+  aliases?: Array<{ keyword: string; remark: React.ReactNode }>;
+  info: React.ReactNode;
+};
+
+// When updating, remember to reflect changes in README.md, cli/cli.js and
+// app/shared/destinations.ts
+const destinations: Destination[] = [
+  {
+    keyword: "b",
+    info: (
+      <>
+        package cost estimation on{" "}
+        <ExternalLink href="https://bundlephobia.com" />
+      </>
+    ),
+  },
+  {
+    keyword: "c",
+    info: "changelog",
+  },
+  {
+    keyword: "g",
+    info: <>github (gitlab, etc.) repository root</>,
+  },
+  {
+    keyword: "h",
+    aliases: [
+      { keyword: "w", remark: <>for&nbsp;website</> },
+      { keyword: "d", remark: <>for&nbsp;docs</> },
+    ],
+    info: "homepage",
+  },
+  {
+    keyword: "i",
+    info: <>issues</>,
+  },
+  {
+    keyword: "n",
+    info: (
+      <>
+        package info on <ExternalLink href="https://www.npmjs.com" />
+      </>
+    ),
+  },
+  {
+    keyword: "p",
+    aliases: [{ keyword: "m", remark: <>for&nbsp;merge requests</> }],
+    info: "pull requests",
+  },
+  {
+    keyword: "r",
+    info: "list of github releases",
+  },
+  {
+    keyword: "s",
+    info: (
+      <>
+        source (often same as repository root, but can be its&nbsp;subdirectory
+        in&nbsp;case of a&nbsp;monorepo)
+      </>
+    ),
+  },
+  {
+    keyword: "t",
+    info: "list of git tags",
+  },
+  {
+    keyword: "u",
+    info: (
+      <>
+        package contents preview on <ExternalLink href="https://unpkg.com" />
+      </>
+    ),
+  },
+  {
+    keyword: "v",
+    info: (
+      <>
+        list of package versions with dates on{" "}
+        <ExternalLink href="https://www.npmjs.com" />
+      </>
+    ),
+  },
+  {
+    keyword: "x",
+    info: (
+      <>
+        package page on <ExternalLink href="https://npmx.dev" />
+      </>
+    ),
+  },
+  {
+    keyword: "y",
+    info: (
+      <>
+        package page on <ExternalLink href="https://yarnpkg.com" />
+      </>
+    ),
+  },
+  {
+    keyword: ".",
+    info: <>browse GitHub / GitLab code</>,
+  },
+];
+
 function Keyword({
-  children,
+  keyword,
   onClick,
 }: {
-  children: string;
-  onClick: React.MouseEventHandler;
+  keyword: string;
+  onClick: (keyword: string) => void;
 }) {
+  function handleClick() {
+    onClick(keyword);
+  }
+
   return (
-    <ClickableCode className="inline-block" onClick={onClick}>
-      {children}
+    <ClickableCode className="inline-block" onClick={handleClick}>
+      {keyword}
     </ClickableCode>
   );
 }
-
-type KeywordInfo = {
-  keywords: string[];
-  info: React.ReactNode;
-};
 
 export function AvailableDestinations({
   selectedDestination,
@@ -30,135 +136,41 @@ export function AvailableDestinations({
   selectedDestination: string | undefined;
   onSelectedDestinationChange: (selectedDestination: string) => void;
 }) {
-  function handleKeywordClick({
-    currentTarget,
-  }: React.MouseEvent<HTMLDivElement>): void {
-    onSelectedDestinationChange(currentTarget.textContent);
-  }
-
-  // When updating, remember to reflect changes in README.md and cli/cli.js
-  const keywordInfos: KeywordInfo[] = [
-    {
-      keywords: ["b"],
-      info: (
-        <>
-          package cost estimation on{" "}
-          <ExternalLink href="https://bundlephobia.com" />
-        </>
-      ),
-    },
-    {
-      keywords: ["c"],
-      info: "changelog",
-    },
-    {
-      keywords: ["g"],
-      info: <>github (gitlab, etc.) repository root</>,
-    },
-    {
-      keywords: ["h", "w", "d"],
-      info: (
-        <>
-          homepage (aliased as <Keyword onClick={handleKeywordClick}>w</Keyword>{" "}
-          for&nbsp;website or <Keyword onClick={handleKeywordClick}>d</Keyword>{" "}
-          for&nbsp;docs)
-        </>
-      ),
-    },
-    {
-      keywords: ["i"],
-      info: <>issues</>,
-    },
-    {
-      keywords: ["n"],
-      info: (
-        <>
-          package info on <ExternalLink href="https://www.npmjs.com" />
-        </>
-      ),
-    },
-    {
-      keywords: ["p", "m"],
-      info: (
-        <>
-          pull requests (aliased as{" "}
-          <Keyword onClick={handleKeywordClick}>m</Keyword> for&nbsp;merge
-          requests)
-        </>
-      ),
-    },
-    {
-      keywords: ["r"],
-      info: "list of github releases",
-    },
-    {
-      keywords: ["s"],
-      info: (
-        <>
-          source (often same as repository root, but can be
-          its&nbsp;subdirectory in&nbsp;case of a&nbsp;monorepo)
-        </>
-      ),
-    },
-    {
-      keywords: ["t"],
-      info: "list of git tags",
-    },
-    {
-      keywords: ["u"],
-      info: (
-        <>
-          package contents preview on <ExternalLink href="https://unpkg.com" />
-        </>
-      ),
-    },
-    {
-      keywords: ["v"],
-      info: (
-        <>
-          list of package versions with dates on{" "}
-          <ExternalLink href="https://www.npmjs.com" />
-        </>
-      ),
-    },
-    {
-      keywords: ["x"],
-      info: (
-        <>
-          package page on <ExternalLink href="https://npmx.dev" />
-        </>
-      ),
-    },
-    {
-      keywords: ["y"],
-      info: (
-        <>
-          package page on <ExternalLink href="https://yarnpkg.com" />
-        </>
-      ),
-    },
-    {
-      keywords: ["."],
-      info: <>browse GitHub / GitLab code</>,
-    },
-  ];
-
   return (
     <>
       <ul className="overflow-hidden">
-        {keywordInfos.map(({ keywords, info }) => (
+        {destinations.map(({ keyword, aliases = [], info }) => (
           <li
-            key={keywords.join(",")}
+            key={keyword}
             className={cn(
               "whitespace-nowrap",
-              selectedDestination &&
-                keywords.includes(selectedDestination) &&
+              (keyword === selectedDestination ||
+                aliases.some(
+                  (alias) => alias.keyword === selectedDestination,
+                )) &&
                 "text-primary",
             )}
           >
-            <Keyword onClick={handleKeywordClick}>{keywords[0] ?? ""}</Keyword>{" "}
+            <Keyword keyword={keyword} onClick={onSelectedDestinationChange} />{" "}
             <span className="mr-10 ml-1 inline-block align-top whitespace-normal">
               {info}
+              {aliases.length > 0 && (
+                <>
+                  {" "}
+                  (aliased as{" "}
+                  {aliases.map((alias, index) => (
+                    <React.Fragment key={alias.keyword}>
+                      {index > 0 && " or "}
+                      <Keyword
+                        keyword={alias.keyword}
+                        onClick={onSelectedDestinationChange}
+                      />{" "}
+                      {alias.remark}
+                    </React.Fragment>
+                  ))}
+                  )
+                </>
+              )}
             </span>
           </li>
         ))}
@@ -166,7 +178,8 @@ export function AvailableDestinations({
       <p>
         Omitting the destination or entering an non-existing one takes you to
         the package page on <ExternalLink href="https://www.npmjs.com" /> as if
-        you used&nbsp;<Keyword onClick={handleKeywordClick}>n</Keyword>.
+        you used&nbsp;
+        <Keyword keyword="n" onClick={onSelectedDestinationChange} />.
       </p>
     </>
   );
