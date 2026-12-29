@@ -279,6 +279,23 @@ describe("destinations in the repository", () => {
   }
 });
 
+describe("repositories that are not objects", () => {
+  const locationByRepository = {
+    "github:a/b": "https://github.com/a/b",
+    "a/b": "https://github.com/a/b",
+    "gitlab:a/b": "https://gitlab.com/a/b",
+    "https://github.com/a/b.git": "https://github.com/a/b",
+    "git@github.com:a/b.git": "https://github.com/a/b",
+    nonsense: npmFallback,
+  };
+
+  for (const [repository, location] of Object.entries(locationByRepository)) {
+    it(`turns ${repository} into ${location}`, async () => {
+      assert.equal(await jumpWithMetadata("g", { repository }), location);
+    });
+  }
+});
+
 describe("repository URLs of unknown hosts", () => {
   const locationByRepositoryUrl = {
     "git+https://git.example.com/a/b.git": "https://git.example.com/a/b",
@@ -428,19 +445,5 @@ describe("package metadata requests", () => {
     await jump("flaky-package h");
     await jump("flaky-package h");
     assert.equal(fetchMock.mock.callCount(), 2);
-  });
-});
-
-/**
- * These tests describe what happens now, not what should happen. They are here
- * to make changes visible: when fixing a bug, update its expectation and move
- * the test to a suitable group above.
- */
-describe("known bugs", () => {
-  it("does not understand the shorthand syntax for repositories", async () => {
-    assert.equal(
-      await jumpWithMetadata("g", { repository: "github:a/b" }),
-      npmFallback,
-    );
   });
 });

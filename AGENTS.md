@@ -42,8 +42,6 @@ Tests run in plain Node.js (`node --test`), which has two consequences:
 - `.tsx` files can’t be tested this way, so keep logic worth testing in `.ts` files.
 
 Tests replace `fetch`, so they don’t need network access.
-The ones under _known bugs_ in `app/jump/route.test.ts` describe what happens now rather than what should happen.
-Update them when fixing a bug.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

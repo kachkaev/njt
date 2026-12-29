@@ -29,7 +29,10 @@ function parsePackageMetadata(registryEntry: unknown): PackageMetadata {
     bugsUrl: typeof bugs === "string" ? bugs : getString(bugs, "url"),
     homepage: getString(registryEntry, "homepage"),
     repositoryDirectory: getString(repository, "directory"),
-    repositoryUrl: getString(repository, "url"),
+    repositoryUrl:
+      typeof repository === "string"
+        ? repository
+        : getString(repository, "url"),
   };
 }
 
