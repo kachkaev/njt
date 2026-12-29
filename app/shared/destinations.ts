@@ -38,8 +38,12 @@ const destinationConfigs: DestinationConfig[] = [
         let contents: Array<Record<string, unknown>> = [];
         try {
           const response = await fetch(apiUrl);
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TODO: replace with zod
-          contents = (await response.json()) as typeof contents;
+          const body: unknown = await response.json();
+          // Errors (e.g. when the rate limit is exceeded) are objects
+          if (Array.isArray(body)) {
+            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TODO: replace with zod
+            contents = body as typeof contents;
+          }
         } catch {
           // noop
         }
@@ -223,8 +227,7 @@ export async function resolveDestination(
       return url;
     }
   } catch {
-    // npm registry is not available or GitHub did not return a list of files
-    // (see known bugs in app/jump/route.test.ts)
+    // npm registry is not available
   }
 
   return generateNpmUrl(packageName);

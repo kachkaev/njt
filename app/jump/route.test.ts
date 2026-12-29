@@ -274,6 +274,16 @@ describe("changelog on GitHub", () => {
       "https://github.com/a/b/blob/HEAD/CHANGELOG.md",
     );
   });
+
+  it("guesses the location when GitHub limits the rate", async () => {
+    const body = JSON.stringify({ message: "API rate limit exceeded" });
+    assert.equal(
+      await jumpWithMetadata("c", metadata, {
+        [contentsUrl]: { body, status: 403 },
+      }),
+      "https://github.com/a/b/blob/HEAD/CHANGELOG.md",
+    );
+  });
 });
 
 describe("homepage", () => {
@@ -370,22 +380,6 @@ describe("package metadata requests", () => {
  * the test to a suitable group above.
  */
 describe("known bugs", () => {
-  it("does not guess the changelog location when GitHub limits the rate", async () => {
-    assert.equal(
-      await jumpWithMetadata(
-        "c",
-        { repository: { url: "https://github.com/a/b" } },
-        {
-          "https://api.github.com/repos/a/b/contents": {
-            body: JSON.stringify({ message: "API rate limit exceeded" }),
-            status: 403,
-          },
-        },
-      ),
-      npmFallback,
-    );
-  });
-
   it("throws when the package name has characters outside of Latin-1", async () => {
     await assert.rejects(jump("дом"), TypeError);
   });
