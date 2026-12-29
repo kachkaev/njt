@@ -7,13 +7,13 @@ export function Example({
   to,
   url,
 }: {
-  onToClick?: (text: string) => void;
+  onToClick: (text: string) => void;
   remark: string;
   to: string;
   url: string;
 }) {
   function handleCodeClick() {
-    onToClick?.(to);
+    onToClick(to);
   }
 
   return (
