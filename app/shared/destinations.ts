@@ -188,6 +188,10 @@ const destinationConfigs: DestinationConfig[] = [
   },
 ];
 
+export const destinationKeywords: string[] = destinationConfigs.flatMap(
+  ({ keywords }) => keywords,
+);
+
 const destinationConfigByKeyword: Record<string, DestinationConfig> = {};
 
 for (const destinationConfig of destinationConfigs) {

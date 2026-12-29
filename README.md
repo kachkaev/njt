@@ -215,6 +215,10 @@ Since [njt.vercel.app](https://njt.vercel.app) is hosted by Vercel, performance 
 When `njt` navigates to `https://njt.vercel.app/jump?from=UI_ID&to=USER_QUERY`, parameter `from=UI_ID` is sent to the endpoint alongside the user query.
 The value is currently ignored but it may be used in the future for resolving queries or for analysing the popularity of `njt` interfaces.
 
+### Contributing
+
+See [AGENTS.md](AGENTS.md) for the structure of this repository, commands and a checklist for adding destinations.
+
 ## Prior art
 
 Shortcuts to some of the `njt` destinations are built into `npm` cli:
