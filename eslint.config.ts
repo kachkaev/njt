@@ -32,4 +32,19 @@ export default defineConfig([
       "@typescript-eslint/explicit-module-boundary-types": "off",
     },
   },
+
+  {
+    files: ["**/*.test.ts"],
+    rules: {
+      // node:test tracks these promises itself
+      "@typescript-eslint/no-floating-promises": [
+        "error",
+        {
+          allowForKnownSafeCalls: [
+            { from: "package", package: "node:test", name: ["describe", "it"] },
+          ],
+        },
+      ],
+    },
+  },
 ]);

@@ -15,7 +15,8 @@
     "lint:markdownlint": "markdownlint --dot .",
     "lint:prettier": "prettier --check .",
     "lint:tsc": "next typegen && tsc --project .",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test \"app/**/*.test.ts\""
   },
   "lint-staged": {
     "**": [

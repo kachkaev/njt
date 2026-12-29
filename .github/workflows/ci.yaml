@@ -72,3 +72,7 @@ jobs:
             echo 'ℹ️ ℹ️ ℹ️'
             exit 1
           fi
+
+      - name: Run pnpm test
+        if: ${{ success() || failure() }}
+        run: pnpm test
