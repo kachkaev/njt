@@ -95,6 +95,9 @@ describe("package name clean-up", () => {
     "https://www.npmjs.com/package/@types/react-dom/v/18.0.9":
       "@types/react-dom",
     "https://www.npmjs.com/package/react/v/19.0.0-rc.1": "react",
+    "https://www.npmjs.com/package/react?activeTab=versions": "react",
+    "https://www.npmjs.com/package/@types/react-dom/v/18.0.9?activeTab=code":
+      "@types/react-dom",
     "https://yarnpkg.com/package/@types/react-dom": "@types/react-dom",
     "https://npmx.dev/package/@types/react-dom": "@types/react-dom",
     "https://unpkg.com/browse/react@18.0.9/": "react",
@@ -110,6 +113,31 @@ describe("package name clean-up", () => {
       );
     });
   }
+});
+
+describe("characters outside of Latin-1", () => {
+  const encodedName = "%D0%B4%D0%BE%D0%BC";
+
+  it("encodes them in package names", async () => {
+    stubFetch({});
+    assert.equal(await jump("дом"), `https://npmjs.com/package/${encodedName}`);
+    assert.equal(
+      await jump("дом y"),
+      `https://yarnpkg.com/package/${encodedName}`,
+    );
+    // The request for package metadata fails
+    assert.equal(
+      await jump("дом g"),
+      `https://npmjs.com/package/${encodedName}`,
+    );
+  });
+
+  it("encodes them in package metadata without encoding the rest twice", async () => {
+    assert.equal(
+      await jumpWithMetadata("h", { homepage: "https://example.com/дом%20" }),
+      `https://example.com/${encodedName}%20`,
+    );
+  });
 });
 
 describe("destinations that only need a package name", () => {
@@ -251,6 +279,52 @@ describe("destinations in the repository", () => {
   }
 });
 
+describe("repositories that are not objects", () => {
+  const locationByRepository = {
+    "github:a/b": "https://github.com/a/b",
+    "a/b": "https://github.com/a/b",
+    "gitlab:a/b": "https://gitlab.com/a/b",
+    "https://github.com/a/b.git": "https://github.com/a/b",
+    "git@github.com:a/b.git": "https://github.com/a/b",
+    nonsense: npmFallback,
+  };
+
+  for (const [repository, location] of Object.entries(locationByRepository)) {
+    it(`turns ${repository} into ${location}`, async () => {
+      assert.equal(await jumpWithMetadata("g", { repository }), location);
+    });
+  }
+});
+
+describe("repository URLs of unknown hosts", () => {
+  const locationByRepositoryUrl = {
+    "git+https://git.example.com/a/b.git": "https://git.example.com/a/b",
+    "git+https://git.example.com:8443/a/b.git":
+      "https://git.example.com:8443/a/b",
+    "https://user:token@git.example.com/a/b.git": "https://git.example.com/a/b",
+    "git@git.example.com:a/b.git": "https://git.example.com/a/b",
+    "git@git.example.com:/a/b.git": "https://git.example.com/a/b",
+    "ssh://git@git.example.com/a/b.git": "https://git.example.com/a/b",
+    "ssh://git@git.example.com:a/b.git": "https://git.example.com/a/b",
+    "ssh://git@git.example.com:2222/a/b.git": "https://git.example.com/a/b",
+    "git+ssh://git@git.example.com:2222/a/b.git": "https://git.example.com/a/b",
+    "git://git.example.com:9418/a/b.git": "https://git.example.com/a/b",
+    // The host may not support HTTPS
+    // eslint-disable-next-line unicorn/prefer-https -- intentional
+    "http://git.example.com/a/b.git": "http://git.example.com/a/b",
+    "file:///a/b": npmFallback,
+  };
+
+  for (const [url, location] of Object.entries(locationByRepositoryUrl)) {
+    it(`turns ${url} into ${location}`, async () => {
+      assert.equal(
+        await jumpWithMetadata("g", { repository: { url } }),
+        location,
+      );
+    });
+  }
+});
+
 describe("changelog on GitHub", () => {
   const metadata = { repository: { url: "https://github.com/a/b" } };
   const contentsUrl = "https://api.github.com/repos/a/b/contents";
@@ -274,6 +348,16 @@ describe("changelog on GitHub", () => {
       "https://github.com/a/b/blob/HEAD/CHANGELOG.md",
     );
   });
+
+  it("guesses the location when GitHub limits the rate", async () => {
+    const body = JSON.stringify({ message: "API rate limit exceeded" });
+    assert.equal(
+      await jumpWithMetadata("c", metadata, {
+        [contentsUrl]: { body, status: 403 },
+      }),
+      "https://github.com/a/b/blob/HEAD/CHANGELOG.md",
+    );
+  });
 });
 
 describe("homepage", () => {
@@ -283,7 +367,7 @@ describe("homepage", () => {
         await jumpWithMetadata(destination, {
           homepage: "https://example.com",
         }),
-        "https://example.com",
+        "https://example.com/",
       );
     });
   }
@@ -292,6 +376,18 @@ describe("homepage", () => {
     assert.equal(await jumpWithMetadata("h", {}), npmFallback);
     assert.equal(await jumpWithMetadata("h", { homepage: "" }), npmFallback);
     assert.equal(await jumpWithMetadata("h", { homepage: [] }), npmFallback);
+  });
+
+  it("falls back to npm when not an http(s) URL", async () => {
+    for (const homepage of [
+      "example.com/x",
+      "/x",
+      "//example.com",
+      "ftp://example.com",
+      "data:text/html,x",
+    ]) {
+      assert.equal(await jumpWithMetadata("h", { homepage }), npmFallback);
+    }
   });
 });
 
@@ -308,8 +404,16 @@ describe("issues", () => {
   });
 
   it("falls back to the repository", async () => {
-    // eslint-disable-next-line unicorn/no-null -- can be found in JSON
-    for (const bugs of [undefined, null, "", { email: "a@example.com" }]) {
+    for (const bugs of [
+      undefined,
+      // eslint-disable-next-line unicorn/no-null -- can be found in JSON
+      null,
+      "",
+      { email: "a@example.com" },
+      "example.com/x",
+      { url: "example.com/x" },
+      { url: "mailto:a@example.com" },
+    ]) {
       assert.equal(
         await jumpWithMetadata("i", { repository, bugs }),
         "https://github.com/a/b/issues",
@@ -346,8 +450,8 @@ describe("package metadata requests", () => {
         body: JSON.stringify({ homepage: "https://example.com" }),
       },
     });
-    assert.equal(await jump("cached-package h"), "https://example.com");
-    assert.equal(await jump("cached-package h"), "https://example.com");
+    assert.equal(await jump("cached-package h"), "https://example.com/");
+    assert.equal(await jump("cached-package h"), "https://example.com/");
     assert.equal(fetchMock.mock.callCount(), 1);
   });
 
@@ -361,65 +465,5 @@ describe("package metadata requests", () => {
     await jump("flaky-package h");
     await jump("flaky-package h");
     assert.equal(fetchMock.mock.callCount(), 2);
-  });
-});
-
-/**
- * These tests describe what happens now, not what should happen. They are here
- * to make changes visible: when fixing a bug, update its expectation and move
- * the test to a suitable group above.
- */
-describe("known bugs", () => {
-  it("does not guess the changelog location when GitHub limits the rate", async () => {
-    assert.equal(
-      await jumpWithMetadata(
-        "c",
-        { repository: { url: "https://github.com/a/b" } },
-        {
-          "https://api.github.com/repos/a/b/contents": {
-            body: JSON.stringify({ message: "API rate limit exceeded" }),
-            status: 403,
-          },
-        },
-      ),
-      npmFallback,
-    );
-  });
-
-  it("throws when the package name has characters outside of Latin-1", async () => {
-    await assert.rejects(jump("дом"), TypeError);
-  });
-
-  it("keeps ?activeTab in package names", async () => {
-    assert.equal(
-      await jump("https://www.npmjs.com/package/react?activeTab=versions y"),
-      "https://yarnpkg.com/package/react?activetab=versions",
-    );
-  });
-
-  it("does not understand the shorthand syntax for repositories", async () => {
-    assert.equal(
-      await jumpWithMetadata("g", { repository: "github:a/b" }),
-      npmFallback,
-    );
-  });
-
-  it("does not understand SSH URLs of unknown hosts", async () => {
-    assert.equal(
-      await jumpWithMetadata("g", {
-        repository: { url: "git@git.example.com:a/b.git" },
-      }),
-      npmFallback,
-    );
-  });
-
-  it("downgrades git+https URLs of unknown hosts to http", async () => {
-    assert.equal(
-      await jumpWithMetadata("g", {
-        repository: { url: "git+https://git.example.com/a/b.git" },
-      }),
-      // eslint-disable-next-line unicorn/prefer-https -- this is the bug
-      "http://git.example.com/a/b",
-    );
   });
 });

@@ -38,8 +38,12 @@ const destinationConfigs: DestinationConfig[] = [
         let contents: Array<Record<string, unknown>> = [];
         try {
           const response = await fetch(apiUrl);
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TODO: replace with zod
-          contents = (await response.json()) as typeof contents;
+          const body: unknown = await response.json();
+          // Errors (e.g. when the rate limit is exceeded) are objects
+          if (Array.isArray(body)) {
+            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TODO: replace with zod
+            contents = body as typeof contents;
+          }
         } catch {
           // noop
         }
@@ -206,6 +210,14 @@ for (const destinationConfig of destinationConfigs) {
 }
 
 /**
+ * Makes the URL safe for the `location` header, which only accepts Latin-1.
+ * Throws if the URL is not absolute.
+ */
+function encodeUrl(url: string): string {
+  return new URL(url).href;
+}
+
+/**
  * Returns the URL to jump to. Falls back to the package page on npm if the
  * destination is unknown, not available for this package or fails to resolve.
  */
@@ -220,12 +232,11 @@ export async function resolveDestination(
     const url =
       await destinationConfigByKeyword[keyword]?.generateUrl(packageName);
     if (url) {
-      return url;
+      return encodeUrl(url);
     }
   } catch {
-    // npm registry is not available or GitHub did not return a list of files
-    // (see known bugs in app/jump/route.test.ts)
+    // npm registry is not available or the URL is malformed
   }
 
-  return generateNpmUrl(packageName);
+  return encodeUrl(generateNpmUrl(packageName));
 }
