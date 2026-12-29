@@ -10,14 +10,7 @@ export async function GET(request: Request): Promise<Response> {
     .filter((chunk) => chunk.length);
 
   if (rawPackageName) {
-    const resolvedDestination = await resolveDestination(
-      rawPackageName,
-      rawDestination,
-    );
-
-    if (resolvedDestination.outcome === "success") {
-      destinationUrl = resolvedDestination.url;
-    }
+    destinationUrl = await resolveDestination(rawPackageName, rawDestination);
   }
 
   // `NextResponse.redirect()` is avoided because it only accepts absolute URLs,
