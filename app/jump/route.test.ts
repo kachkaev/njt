@@ -112,6 +112,31 @@ describe("package name clean-up", () => {
   }
 });
 
+describe("characters outside of Latin-1", () => {
+  const encodedName = "%D0%B4%D0%BE%D0%BC";
+
+  it("encodes them in package names", async () => {
+    stubFetch({});
+    assert.equal(await jump("дом"), `https://npmjs.com/package/${encodedName}`);
+    assert.equal(
+      await jump("дом y"),
+      `https://yarnpkg.com/package/${encodedName}`,
+    );
+    // The request for package metadata fails
+    assert.equal(
+      await jump("дом g"),
+      `https://npmjs.com/package/${encodedName}`,
+    );
+  });
+
+  it("encodes them in package metadata without encoding the rest twice", async () => {
+    assert.equal(
+      await jumpWithMetadata("h", { homepage: "https://example.com/дом%20" }),
+      `https://example.com/${encodedName}%20`,
+    );
+  });
+});
+
 describe("destinations that only need a package name", () => {
   const locationByDestination = {
     b: "https://bundlephobia.com/result?p=react",
@@ -293,7 +318,7 @@ describe("homepage", () => {
         await jumpWithMetadata(destination, {
           homepage: "https://example.com",
         }),
-        "https://example.com",
+        "https://example.com/",
       );
     });
   }
@@ -356,8 +381,8 @@ describe("package metadata requests", () => {
         body: JSON.stringify({ homepage: "https://example.com" }),
       },
     });
-    assert.equal(await jump("cached-package h"), "https://example.com");
-    assert.equal(await jump("cached-package h"), "https://example.com");
+    assert.equal(await jump("cached-package h"), "https://example.com/");
+    assert.equal(await jump("cached-package h"), "https://example.com/");
     assert.equal(fetchMock.mock.callCount(), 1);
   });
 
@@ -380,10 +405,6 @@ describe("package metadata requests", () => {
  * the test to a suitable group above.
  */
 describe("known bugs", () => {
-  it("throws when the package name has characters outside of Latin-1", async () => {
-    await assert.rejects(jump("дом"), TypeError);
-  });
-
   it("keeps ?activeTab in package names", async () => {
     assert.equal(
       await jump("https://www.npmjs.com/package/react?activeTab=versions y"),
