@@ -15,7 +15,7 @@
 !*.mjs
 !*.ts
 !*.tsx
-!*.yml
+!*.yaml
 
 ## Allow certain files without extensions
 !.husky/*

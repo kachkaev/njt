@@ -24,7 +24,7 @@ npm jump to: a quick navigation tool for npm packages
 
 https://njt.vercel.app
 
-${ /* When updating, remember to reflect changes in README.md and src/ui/PageContentsForIndex/AvailableDestinations.tsx */''}
+${ /* When updating, remember to reflect changes in README.md and app/page/available-destinations.tsx */''}
 Available destinations
 ----------------------
 ${green('b')} → package cost estimation on https://bundlephobia.com

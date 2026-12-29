@@ -33,8 +33,7 @@
     "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "tailwind-merge": "3.6.0",
-    "url": "0.11.4"
+    "tailwind-merge": "3.6.0"
   },
   "devDependencies": {
     "@kachkaev/eslint-config-next": "2.0.0",
