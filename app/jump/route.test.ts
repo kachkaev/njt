@@ -377,6 +377,18 @@ describe("homepage", () => {
     assert.equal(await jumpWithMetadata("h", { homepage: "" }), npmFallback);
     assert.equal(await jumpWithMetadata("h", { homepage: [] }), npmFallback);
   });
+
+  it("falls back to npm when not an http(s) URL", async () => {
+    for (const homepage of [
+      "example.com/x",
+      "/x",
+      "//example.com",
+      "ftp://example.com",
+      "data:text/html,x",
+    ]) {
+      assert.equal(await jumpWithMetadata("h", { homepage }), npmFallback);
+    }
+  });
 });
 
 describe("issues", () => {
@@ -392,8 +404,16 @@ describe("issues", () => {
   });
 
   it("falls back to the repository", async () => {
-    // eslint-disable-next-line unicorn/no-null -- can be found in JSON
-    for (const bugs of [undefined, null, "", { email: "a@example.com" }]) {
+    for (const bugs of [
+      undefined,
+      // eslint-disable-next-line unicorn/no-null -- can be found in JSON
+      null,
+      "",
+      { email: "a@example.com" },
+      "example.com/x",
+      { url: "example.com/x" },
+      { url: "mailto:a@example.com" },
+    ]) {
       assert.equal(
         await jumpWithMetadata("i", { repository, bugs }),
         "https://github.com/a/b/issues",

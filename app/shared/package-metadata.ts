@@ -22,12 +22,24 @@ function getString(value: unknown, key: string): string | undefined {
   return typeof result === "string" ? result : undefined;
 }
 
+/**
+ * Ignores values that can’t be opened in a browser as is, e.g. `example.com` or
+ * `mailto:a@example.com`.
+ */
+function pickHttpUrl(value: string | undefined): string | undefined {
+  const protocol = value && URL.parse(value)?.protocol;
+
+  return protocol === "http:" || protocol === "https:" ? value : undefined;
+}
+
 function parsePackageMetadata(registryEntry: unknown): PackageMetadata {
   const { bugs, repository } = isRecord(registryEntry) ? registryEntry : {};
 
   return {
-    bugsUrl: typeof bugs === "string" ? bugs : getString(bugs, "url"),
-    homepage: getString(registryEntry, "homepage"),
+    bugsUrl: pickHttpUrl(
+      typeof bugs === "string" ? bugs : getString(bugs, "url"),
+    ),
+    homepage: pickHttpUrl(getString(registryEntry, "homepage")),
     repositoryDirectory: getString(repository, "directory"),
     repositoryUrl:
       typeof repository === "string"
