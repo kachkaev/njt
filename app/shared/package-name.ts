@@ -8,7 +8,7 @@ export function normalizePackageName(rawPackageName: string): string {
     .toLowerCase()
     .replace("https://www.npmjs.com/package/", "") // https://www.npmjs.com/package/@types/react-dom
     .replaceAll(/[–—−]/g, "-") // package names with misc dashes (not hyphens)
-    .replace(/\?activeTab=\w+$/, "") // https://www.npmjs.com/package/@types/react-dom?activeTab=versions
+    .replace(/\?activetab=\w+$/, "") // https://www.npmjs.com/package/@types/react-dom?activeTab=versions
     .replace(/\/v\/[\w.-]+/, "") // https://www.npmjs.com/package/@types/react-dom/v/18.0.9
     .replace("https://yarnpkg.com/package/", "") // https://yarnpkg.com/package/@types/react-dom
     .replace("https://npmx.dev/package/", "") // https://npmx.dev/package/react or /package/@types/react-dom

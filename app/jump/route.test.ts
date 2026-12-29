@@ -95,6 +95,9 @@ describe("package name clean-up", () => {
     "https://www.npmjs.com/package/@types/react-dom/v/18.0.9":
       "@types/react-dom",
     "https://www.npmjs.com/package/react/v/19.0.0-rc.1": "react",
+    "https://www.npmjs.com/package/react?activeTab=versions": "react",
+    "https://www.npmjs.com/package/@types/react-dom/v/18.0.9?activeTab=code":
+      "@types/react-dom",
     "https://yarnpkg.com/package/@types/react-dom": "@types/react-dom",
     "https://npmx.dev/package/@types/react-dom": "@types/react-dom",
     "https://unpkg.com/browse/react@18.0.9/": "react",
@@ -405,13 +408,6 @@ describe("package metadata requests", () => {
  * the test to a suitable group above.
  */
 describe("known bugs", () => {
-  it("keeps ?activeTab in package names", async () => {
-    assert.equal(
-      await jump("https://www.npmjs.com/package/react?activeTab=versions y"),
-      "https://yarnpkg.com/package/react?activetab=versions",
-    );
-  });
-
   it("does not understand the shorthand syntax for repositories", async () => {
     assert.equal(
       await jumpWithMetadata("g", { repository: "github:a/b" }),
