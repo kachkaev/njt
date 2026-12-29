@@ -2,18 +2,30 @@ import hostedGitInfo from "hosted-git-info";
 
 import { getPackageMetadata } from "./package-metadata.ts";
 
-// Inspired by https://github.com/npm/cli/blob/0a0fdff3edca1ea2f0a2d87a0568751f369fd0c4/lib/repo.js#L37-L50
+/**
+ * Turns a repository URL into a web page URL when the host is not known to
+ * `hosted-git-info`. SSH and Git ports are dropped because they don’t serve web
+ * pages.
+ *
+ * Inspired by https://github.com/npm/cli/blob/latest/lib/commands/repo.js
+ */
 function handleUnknownHostedUrl(url: string): string | undefined {
   try {
-    const idx = url.indexOf("@");
-    const fixedUrl =
-      idx === -1 ? url : url.slice(idx + 1).replace(/:(\D+)/, "/$1");
-    const parsedUrl = new URL(fixedUrl);
-    const protocol = parsedUrl.protocol === "https:" ? "https:" : "http:";
+    const { protocol, host, hostname, pathname } = new URL(
+      url
+        .replace(/^git\+/, "")
+        // git@host:a/b.git or ssh://git@host:a/b.git (but not ssh://git@host:2222/a/b.git)
+        .replace(/^(?:ssh:\/\/)?([^/:@]+@[^/:]+):(?!\d+\/)\/?/, "ssh://$1/"),
+    );
+    if (!hostname) {
+      return undefined;
+    }
 
-    return `${protocol}//${parsedUrl.host || ""}${(
-      parsedUrl.pathname || ""
-    ).replace(/\.git$/, "")}`;
+    const path = pathname.replace(/\.git$/, "");
+
+    return protocol === "http:" || protocol === "https:"
+      ? `${protocol}//${host}${path}`
+      : `https://${hostname}${path}`;
   } catch {
     return undefined;
   }

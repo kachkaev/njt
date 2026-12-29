@@ -279,6 +279,35 @@ describe("destinations in the repository", () => {
   }
 });
 
+describe("repository URLs of unknown hosts", () => {
+  const locationByRepositoryUrl = {
+    "git+https://git.example.com/a/b.git": "https://git.example.com/a/b",
+    "git+https://git.example.com:8443/a/b.git":
+      "https://git.example.com:8443/a/b",
+    "https://user:token@git.example.com/a/b.git": "https://git.example.com/a/b",
+    "git@git.example.com:a/b.git": "https://git.example.com/a/b",
+    "git@git.example.com:/a/b.git": "https://git.example.com/a/b",
+    "ssh://git@git.example.com/a/b.git": "https://git.example.com/a/b",
+    "ssh://git@git.example.com:a/b.git": "https://git.example.com/a/b",
+    "ssh://git@git.example.com:2222/a/b.git": "https://git.example.com/a/b",
+    "git+ssh://git@git.example.com:2222/a/b.git": "https://git.example.com/a/b",
+    "git://git.example.com:9418/a/b.git": "https://git.example.com/a/b",
+    // The host may not support HTTPS
+    // eslint-disable-next-line unicorn/prefer-https -- intentional
+    "http://git.example.com/a/b.git": "http://git.example.com/a/b",
+    "file:///a/b": npmFallback,
+  };
+
+  for (const [url, location] of Object.entries(locationByRepositoryUrl)) {
+    it(`turns ${url} into ${location}`, async () => {
+      assert.equal(
+        await jumpWithMetadata("g", { repository: { url } }),
+        location,
+      );
+    });
+  }
+});
+
 describe("changelog on GitHub", () => {
   const metadata = { repository: { url: "https://github.com/a/b" } };
   const contentsUrl = "https://api.github.com/repos/a/b/contents";
@@ -412,25 +441,6 @@ describe("known bugs", () => {
     assert.equal(
       await jumpWithMetadata("g", { repository: "github:a/b" }),
       npmFallback,
-    );
-  });
-
-  it("does not understand SSH URLs of unknown hosts", async () => {
-    assert.equal(
-      await jumpWithMetadata("g", {
-        repository: { url: "git@git.example.com:a/b.git" },
-      }),
-      npmFallback,
-    );
-  });
-
-  it("downgrades git+https URLs of unknown hosts to http", async () => {
-    assert.equal(
-      await jumpWithMetadata("g", {
-        repository: { url: "git+https://git.example.com/a/b.git" },
-      }),
-      // eslint-disable-next-line unicorn/prefer-https -- this is the bug
-      "http://git.example.com/a/b",
     );
   });
 });
