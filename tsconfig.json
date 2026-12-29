@@ -4,6 +4,7 @@
     "@tsconfig/strictest/tsconfig.json"
   ],
   "compilerOptions": {
+    "allowImportingTsExtensions": true,
     "module": "ESNext",
     "target": "ESNext"
   },
